@@ -7,5 +7,21 @@
     "packageManager": "pnpm@11.22.0",
     "engines": {
         "node": ">=26"
+    },
+    "scripts": {
+        "dev": "tsx watch src/server.ts",
+        "build": "tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit",
+        "lint": "biome check .",
+        "lint:fix": "biome check --write .",
+        "test": "vitest run --passWithNoTests",
+        "test:watch": "vitest"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "^2.6.10",
+        "@types/node": "^26.6.11",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
     }
 }
