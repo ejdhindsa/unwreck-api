@@ -17,7 +17,8 @@
         "test": "vitest run --passWithNoTests",
         "test:watch": "vitest",
         "db:generate": "drizzle-kit generate",
-        "db:migrate": "tsx --env-file-if-exists=.env scripts/runMigrations.ts"
+        "db:migrate": "tsx --env-file-if-exists=.env scripts/runMigrations.ts",
+        "generateOpenApi": "tsx scripts/exportOpenApi.ts"
     },
     "devDependencies": {
         "@biomejs/biome": "^2.6.10",
@@ -29,7 +30,12 @@
         "vitest": "^5.1.2"
     },
     "dependencies": {
+        "@fastify/cors": "^11.4.3",
+        "@fastify/swagger": "^9.9.5",
         "drizzle-orm": "^0.45.4",
+        "fastify": "^5.12.8",
+        "fastify-plugin": "^6.0.1",
+        "fastify-type-provider-zod": "^7.0.0",
         "pg": "^8.23.1",
         "zod": "^4.6.7"
     }
