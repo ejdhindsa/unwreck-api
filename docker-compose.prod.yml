@@ -1,0 +1,56 @@
+services:
+  unwreckPostgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    env_file:
+      - .env
+    volumes:
+      - unwreck_pg_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  unwreckApi:
+    image: ghcr.io/ejdhindsa/unwreck-api:${API_IMAGE_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    mem_limit: 512m
+    env_file:
+      - .env
+    depends_on:
+      unwreckPostgres:
+        condition: service_healthy
+    ports:
+      # Loopback-only binding for host-level SSH deploy health checks
+      - "127.0.0.1:${API_HOST_PORT:-3000}:3000"
+    networks:
+      - internal
+      - edge
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  unwreck_pg_data:
+
+networks:
+  internal:
+    driver: bridge
+    internal: true
+  edge:
+    external: true
