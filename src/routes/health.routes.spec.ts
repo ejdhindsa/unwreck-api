@@ -49,7 +49,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             checkDatabaseHealth: async () => {},
         })
 
-        const response = await app.inject({ method: 'GET', url: '/api/v1/openapi.json' })
+        const response = await app.inject({ method: 'GET', url: '/api/openapi.json' })
         const spec = response.json<{
             openapi: string
             paths: Record<string, { get?: { responses?: Record<string, unknown> } }>
@@ -59,7 +59,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
         expect(spec.openapi).toBe('3.1.0')
         expect(spec.paths['/health']?.get?.responses).toHaveProperty('200')
         expect(spec.paths['/health']?.get?.responses).toHaveProperty('503')
-        expect(spec.paths['/api/v1/openapi.json']).toBeUndefined()
+        expect(spec.paths['/api/openapi.json']).toBeUndefined()
     })
 
     it('enforces the CORS allowlist and fails closed for unlisted origins', async () => {
