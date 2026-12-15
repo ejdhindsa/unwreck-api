@@ -1,11 +1,11 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
-import { parseEnv } from '../src/config/env.js'
-import { createDbClient } from '../src/db/client.js'
+import { parseEnv } from '../config/env.js'
+import { createDbClient } from './client.js'
 
 async function runMigrations(): Promise<void> {
-    const migrationsFolder = resolve(import.meta.dirname, '../drizzle/migrations')
+    const migrationsFolder = resolve(import.meta.dirname, '../../drizzle/migrations')
     const journalPath = join(migrationsFolder, 'meta', '_journal.json')
 
     if (!existsSync(journalPath)) {
