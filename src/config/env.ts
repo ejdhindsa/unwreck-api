@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from 'zod';
 
 const corsOriginsSchema = z
     .string()
@@ -9,7 +9,7 @@ const corsOriginsSchema = z
             .map((origin) => origin.trim())
             .filter((origin) => origin.length > 0),
     )
-    .pipe(z.array(z.url({ protocol: /^https?$/ })))
+    .pipe(z.array(z.url({ protocol: /^https?$/ })));
 
 const envSchema = z.object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -20,10 +20,10 @@ const envSchema = z.object({
         .default('info'),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     CORS_ALLOWED_ORIGINS: corsOriginsSchema,
-})
+});
 
-export type Env = z.infer<typeof envSchema>
+export type Env = z.infer<typeof envSchema>;
 
 export function parseEnv(raw: NodeJS.ProcessEnv = process.env): Env {
-    return envSchema.parse(raw)
+    return envSchema.parse(raw);
 }
