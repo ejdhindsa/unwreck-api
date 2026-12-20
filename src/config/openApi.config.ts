@@ -1,5 +1,5 @@
-import type { FastifyDynamicSwaggerOptions } from '@fastify/swagger'
-import { jsonSchemaTransform } from 'fastify-type-provider-zod'
+import type { FastifyDynamicSwaggerOptions } from '@fastify/swagger';
+import { jsonSchemaTransform } from 'fastify-type-provider-zod';
 
 export const openApiConfig: FastifyDynamicSwaggerOptions = {
     openapi: {
@@ -11,4 +11,4 @@ export const openApiConfig: FastifyDynamicSwaggerOptions = {
         },
     },
     transform: jsonSchemaTransform,
-}
+};
