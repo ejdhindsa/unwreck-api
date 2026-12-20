@@ -20,6 +20,7 @@ WORKDIR /app
 
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/drizzle ./drizzle
 COPY --from=base --chown=node:node /app/package.json ./package.json
 
 USER node
