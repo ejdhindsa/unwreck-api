@@ -20,6 +20,12 @@ const envSchema = z.object({
         .default('info'),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     CORS_ALLOWED_ORIGINS: corsOriginsSchema,
+    GITHUB_TOKEN: z.string().trim().min(1),
+    GITHUB_USERNAME: z
+        .string()
+        .trim()
+        .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/),
+    SYNC_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
 });
 
 export type Env = z.infer<typeof envSchema>;
