@@ -22,6 +22,7 @@ export const repositories = p.pgTable(
         forksCount: p.integer('forks_count').notNull().default(0),
         openIssuesCount: p.integer('open_issues_count').notNull().default(0),
         totalCommitCount: p.integer('total_commit_count').notNull().default(0),
+        mergedPrCount: p.integer('merged_pr_count').notNull().default(0),
         isArchived: p.boolean('is_archived').notNull().default(false),
         isPinned: p.boolean('is_pinned').notNull().default(false),
         readmeMarkdown: p.text('readme_markdown'),

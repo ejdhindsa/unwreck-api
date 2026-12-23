@@ -8,6 +8,13 @@
       "when": 1797741513666,
       "tag": "0000_init_repositories_and_git_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797994858049,
+      "tag": "0001_add_sync_activity_and_rate_limit_columns",
+      "breakpoints": true
     }
   ]
 }
