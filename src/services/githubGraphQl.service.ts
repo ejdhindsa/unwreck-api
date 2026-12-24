@@ -22,6 +22,9 @@ const REPOS_PAGE_SIZE = 50;
 const COMMIT_LIMIT = 5;
 const PR_FETCH_LIMIT = 30;
 const PR_KEEP_LIMIT = 10;
+const GITHUB_REST_API_URL = 'https://api.github.com';
+const GITHUB_API_VERSION = '2022-11-28';
+const GITHUB_RAW_ACCEPT = 'application/vnd.github.raw+json';
 
 interface GraphQlResponse<T> {
     data?: T;
@@ -138,7 +141,8 @@ export function createGitHubClient({
     username,
     fetchImpl = fetch,
 }: GitHubClientOptions): GitHubClient {
-    let rateLimitRemaining: number | null = null;
+    let graphQlRateLimitRemaining: number | null = null;
+    let restApiRateLimitRemaining: number | null = null;
 
     async function executeGraphQl<T>(
         query: string,
@@ -157,7 +161,7 @@ export function createGitHubClient({
 
         const remaining = parseRateLimitRemaining(response);
         if (remaining !== null) {
-            rateLimitRemaining = remaining;
+            graphQlRateLimitRemaining = remaining;
         }
 
         if (!response.ok) {
@@ -259,9 +263,52 @@ export function createGitHubClient({
         return { pullRequests, commits };
     }
 
+    async function getRepositoryReadme(owner: string, repo: string): Promise<string | null> {
+        const readmeUrl = `${GITHUB_REST_API_URL}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/readme`;
+        const response = await fetchImpl(readmeUrl, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: GITHUB_RAW_ACCEPT,
+                'X-GitHub-Api-Version': GITHUB_API_VERSION,
+                'User-Agent': 'unwreck-api',
+            },
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+
+        const remaining = parseRateLimitRemaining(response);
+        if (remaining !== null) {
+            restApiRateLimitRemaining = remaining;
+        }
+        if (response.status === 404) {
+            return null;
+        }
+        if (!response.ok) {
+            const responseBody = await response.text();
+            const code = classifyHttpError(response);
+
+            throw new GitHubApiError(
+                code,
+                `GitHub REST README request failed (${response.status})${responseBody ? `: ${responseBody}` : ''}`,
+                { status: response.status },
+            );
+        }
+
+        const content = await response.text();
+
+        if (content.trim() === '') return null;
+
+        return content;
+    }
+
     return {
         listRepositories,
         getRepositoryActivity,
-        getRateLimitRemaining: () => rateLimitRemaining,
+        getRateLimitRemaining: () => {
+            if (graphQlRateLimitRemaining === null) return restApiRateLimitRemaining;
+            if (restApiRateLimitRemaining === null) return graphQlRateLimitRemaining;
+            return Math.min(restApiRateLimitRemaining, graphQlRateLimitRemaining);
+        },
+        getRepositoryReadme,
     };
 }
