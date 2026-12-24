@@ -318,4 +318,132 @@ describe('createGitHubClient', () => {
             code: GitHubErrorCode.EmptyResponse,
         });
     });
+
+    it('fetches raw repository README via REST and preserves content', async () => {
+        const readmeBody = '    # Indented Title\n\nBody text.\n';
+        const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(
+            new Response(readmeBody, {
+                status: 200,
+                headers: {
+                    'content-type': 'application/vnd.github.raw+json',
+                    'x-ratelimit-remaining': '4995',
+                },
+            }),
+        );
+
+        const client = createGitHubClient({
+            token: 'test-token',
+            username: 'ejdhindsa',
+            fetchImpl,
+        });
+
+        const readme = await client.getRepositoryReadme('ejdhindsa', 'unwreck-api');
+
+        expect(readme).toBe(readmeBody);
+        expect(client.getRateLimitRemaining()).toBe(4995);
+
+        const [url, init] = fetchImpl.mock.calls[0] ?? [];
+        expect(url).toBe('https://api.github.com/repos/ejdhindsa/unwreck-api/readme');
+        expect(init?.method).toBe('GET');
+        expect(init?.headers).toMatchObject({
+            Authorization: 'Bearer test-token',
+            Accept: 'application/vnd.github.raw+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'User-Agent': 'unwreck-api',
+        });
+    });
+
+    it('returns null on 404 or blank README and classifies REST errors', async () => {
+        const fetchImpl = vi
+            .fn<typeof fetch>()
+            .mockResolvedValueOnce(
+                jsonResponse(
+                    { message: 'Not Found' },
+                    { status: 404, headers: { 'x-ratelimit-remaining': '4990' } },
+                ),
+            )
+            .mockResolvedValueOnce(new Response('   \n\t  ', { status: 200 }))
+            .mockResolvedValueOnce(
+                jsonResponse(
+                    { message: 'API rate limit exceeded' },
+                    { status: 403, headers: { 'x-ratelimit-remaining': '0' } },
+                ),
+            );
+
+        const client = createGitHubClient({
+            token: 'test-token',
+            username: 'ejdhindsa',
+            fetchImpl,
+        });
+
+        await expect(client.getRepositoryReadme('ejdhindsa', 'no-readme')).resolves.toBeNull();
+        expect(client.getRateLimitRemaining()).toBe(4990);
+
+        await expect(client.getRepositoryReadme('ejdhindsa', 'blank-readme')).resolves.toBeNull();
+        expect(client.getRateLimitRemaining()).toBe(4990);
+
+        await expect(client.getRepositoryReadme('ejdhindsa', 'rate-limited')).rejects.toSatisfy(
+            (err) =>
+                err instanceof GitHubApiError &&
+                err.code === GitHubErrorCode.RateLimited &&
+                err.status === 403,
+        );
+        expect(client.getRateLimitRemaining()).toBe(0);
+    });
+
+    it('tracks GraphQL and REST rate limits independently and reports the lower remaining pool', async () => {
+        const fetchImpl = vi
+            .fn<typeof fetch>()
+            .mockResolvedValueOnce(
+                jsonResponse(
+                    {
+                        data: {
+                            user: {
+                                repositories: {
+                                    pageInfo: { hasNextPage: false, endCursor: null },
+                                    nodes: [],
+                                },
+                            },
+                        },
+                    },
+                    { headers: { 'x-ratelimit-remaining': '120' } },
+                ),
+            )
+            .mockResolvedValueOnce(
+                new Response('# Hello', {
+                    status: 200,
+                    headers: { 'x-ratelimit-remaining': '4980' },
+                }),
+            )
+            .mockResolvedValueOnce(
+                jsonResponse(
+                    {
+                        data: {
+                            user: {
+                                repositories: {
+                                    pageInfo: { hasNextPage: false, endCursor: null },
+                                    nodes: [],
+                                },
+                            },
+                        },
+                    },
+                    { headers: { 'x-ratelimit-remaining': '5000' } },
+                ),
+            );
+
+        const client = createGitHubClient({
+            token: 'test-token',
+            username: 'ejdhindsa',
+            fetchImpl,
+        });
+
+        await client.listRepositories();
+        expect(client.getRateLimitRemaining()).toBe(120);
+
+        await client.getRepositoryReadme('ejdhindsa', 'unwreck-api');
+        expect(client.getRateLimitRemaining()).toBe(120);
+
+        await client.listRepositories();
+        expect(client.getRateLimitRemaining()).toBe(4980);
+    });
 });
