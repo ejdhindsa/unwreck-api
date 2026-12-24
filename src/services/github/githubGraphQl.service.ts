@@ -1,10 +1,10 @@
-import type { GitHubClient, GitHubClientOptions } from '../domain/githubClient.js';
+import type { GitHubClient, GitHubClientOptions } from '../../domain/githubClient.js';
 import type {
     DiscoveredCommit,
     DiscoveredPullRequest,
     DiscoveredRepository,
     RepositoryActivity,
-} from '../domain/repository.js';
+} from '../../domain/repository.js';
 import { GitHubApiError, GitHubErrorCode, type GitHubErrorCodeValue } from './errors.js';
 import {
     LIST_REPOSITORIES_QUERY,
