@@ -19,6 +19,7 @@ export interface RepositoryUpsertInput
         'defaultBranch' | 'defaultBranchSha' | 'pushedAt' | 'isFork' | 'isTemplate'
     > {
     slug: string;
+    isPinned: boolean;
     defaultBranch: string;
     defaultBranchSha: string;
     pushedAt: Date;

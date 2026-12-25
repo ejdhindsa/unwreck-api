@@ -6,6 +6,7 @@ import {
     type SyncRunResult,
     SyncSkipReason,
 } from './syncOrchestrator.types.js';
+import { isPinnedRepository, shouldSkipRepository } from './syncRules.js';
 
 function formatErrorMessage(error: unknown): string {
     if (error instanceof Error) {
@@ -40,7 +41,12 @@ export function createSyncOrchestrator({
                 reposScanned = discoveredRepositories.length;
 
                 for (const repo of discoveredRepositories) {
-                    if (!repo.defaultBranch || !repo.defaultBranchSha || !repo.pushedAt) {
+                    if (
+                        shouldSkipRepository(repo) ||
+                        !repo.defaultBranch ||
+                        !repo.defaultBranchSha ||
+                        !repo.pushedAt
+                    ) {
                         reposSkipped++;
                         continue;
                     }
@@ -60,6 +66,7 @@ export function createSyncOrchestrator({
                         {
                             ...repo,
                             slug: repo.name.toLowerCase(),
+                            isPinned: isPinnedRepository(repo),
                             defaultBranch: repo.defaultBranch,
                             defaultBranchSha: repo.defaultBranchSha,
                             pushedAt: repo.pushedAt,
