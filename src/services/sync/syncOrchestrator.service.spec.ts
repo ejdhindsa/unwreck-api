@@ -126,6 +126,7 @@ describe('createSyncOrchestrator', () => {
             expect.objectContaining({
                 id: 'R_1',
                 slug: 'unwreck-api',
+                isPinned: true,
                 defaultBranch: 'main',
                 defaultBranchSha: 'abc123',
                 readmeMarkdown: '# Unwreck API',
@@ -146,6 +147,86 @@ describe('createSyncOrchestrator', () => {
         expect(syncStore.completeSyncRun).toHaveBeenCalledWith(42, expectedCompletion);
         expect(result).toEqual({ runId: 42, ...expectedCompletion });
         expect(orchestrator.isSyncing()).toBe(false);
+    });
+
+    it('skips forks, templates, zero-commit repos, and unwreck-ignore without fetching activity or README', async () => {
+        const pinnedRepo = makeRepo({
+            id: 'R_PIN',
+            name: 'pinned-repo',
+            fullName: 'ejdhindsa/pinned-repo',
+            topics: ['unwreck-pin'],
+        });
+        const unpinnedRepo = makeRepo({
+            id: 'R_PLAIN',
+            name: 'plain-repo',
+            fullName: 'ejdhindsa/plain-repo',
+            topics: ['typescript'],
+        });
+        const forkRepo = makeRepo({
+            id: 'R_FORK',
+            name: 'fork-repo',
+            fullName: 'ejdhindsa/fork-repo',
+            isFork: true,
+        });
+        const templateRepo = makeRepo({
+            id: 'R_TEMPLATE',
+            name: 'template-repo',
+            fullName: 'ejdhindsa/template-repo',
+            isTemplate: true,
+        });
+        const zeroCommitRepo = makeRepo({
+            id: 'R_ZERO',
+            name: 'zero-commit-repo',
+            fullName: 'ejdhindsa/zero-commit-repo',
+            totalCommitCount: 0,
+        });
+        const ignoredAndPinnedRepo = makeRepo({
+            id: 'R_IGNORED',
+            name: 'ignored-repo',
+            fullName: 'ejdhindsa/ignored-repo',
+            topics: ['unwreck-pin', 'unwreck-ignore'],
+        });
+
+        const githubClient = makeGitHubClient({
+            listRepositories: vi
+                .fn<GitHubClient['listRepositories']>()
+                .mockResolvedValue([
+                    pinnedRepo,
+                    unpinnedRepo,
+                    forkRepo,
+                    templateRepo,
+                    zeroCommitRepo,
+                    ignoredAndPinnedRepo,
+                ]),
+        });
+        const syncStore = makeSyncStore();
+
+        const orchestrator = createSyncOrchestrator({ githubClient, syncStore });
+        const result = await orchestrator.runSync(SyncTrigger.Cli);
+
+        expect(githubClient.getRepositoryActivity).toHaveBeenCalledTimes(2);
+        expect(githubClient.getRepositoryReadme).toHaveBeenCalledTimes(2);
+        expect(syncStore.upsertRepositoryWithActivity).toHaveBeenCalledTimes(2);
+        expect(syncStore.upsertRepositoryWithActivity).toHaveBeenNthCalledWith(
+            1,
+            expect.objectContaining({ id: 'R_PIN', isPinned: true }),
+            expect.any(Object),
+        );
+        expect(syncStore.upsertRepositoryWithActivity).toHaveBeenNthCalledWith(
+            2,
+            expect.objectContaining({ id: 'R_PLAIN', isPinned: false }),
+            expect.any(Object),
+        );
+        expect(result).toEqual({
+            runId: 42,
+            status: SyncRunStatus.Succeeded,
+            reposScanned: 6,
+            reposUpserted: 2,
+            reposSkipped: 4,
+            reposPurged: 0,
+            githubRateRemaining: 4980,
+            errorMessage: null,
+        });
     });
 
     it('skips overlapping sync calls cleanly while a run is active', async () => {

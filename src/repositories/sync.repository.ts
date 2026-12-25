@@ -79,6 +79,7 @@ export function createSyncStore(db: DbClient['db']): SyncStore {
                 totalCommitCount: repo.totalCommitCount,
                 mergedPrCount: repo.mergedPrCount,
                 isArchived: repo.isArchived,
+                isPinned: repo.isPinned,
                 readmeMarkdown: repo.readmeMarkdown,
                 githubCreatedAt: repo.githubCreatedAt,
                 githubUpdatedAt: repo.githubUpdatedAt,
