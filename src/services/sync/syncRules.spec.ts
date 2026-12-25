@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { DiscoveredRepository } from '../../domain/repository.js';
-import { isPinnedRepository, SyncTopic, shouldSkipRepository } from './syncRules.js';
+import {
+    isPinnedRepository,
+    resolvePreviousSlugs,
+    SyncTopic,
+    shouldSkipRepository,
+} from './syncRules.js';
 
 function makeRepo(overrides: Partial<DiscoveredRepository> = {}): DiscoveredRepository {
     return {
@@ -68,5 +73,31 @@ describe('isPinnedRepository', () => {
     it('returns false when the unwreck-pin topic is absent', () => {
         expect(isPinnedRepository(makeRepo({ topics: [] }))).toBe(false);
         expect(isPinnedRepository(makeRepo({ topics: ['typescript', 'fastify'] }))).toBe(false);
+    });
+});
+
+describe('resolvePreviousSlugs', () => {
+    it('keeps existing previous slugs unchanged when the slug did not change', () => {
+        const existing = ['legacy-slug'];
+        const result = resolvePreviousSlugs('unwreck-api', existing, 'unwreck-api');
+
+        expect(result).toEqual(['legacy-slug']);
+        expect(result).not.toBe(existing);
+    });
+
+    it('appends the old slug on rename across multiple renames', () => {
+        expect(resolvePreviousSlugs('old-name', [], 'new-name')).toEqual(['old-name']);
+        expect(resolvePreviousSlugs('new-name', ['old-name'], 'newest-name')).toEqual([
+            'old-name',
+            'new-name',
+        ]);
+    });
+
+    it('drops the target slug when renaming back and avoids duplicates', () => {
+        expect(resolvePreviousSlugs('new-name', ['old-name'], 'old-name')).toEqual(['new-name']);
+        expect(resolvePreviousSlugs('alpha', ['alpha', 'beta'], 'gamma')).toEqual([
+            'alpha',
+            'beta',
+        ]);
     });
 });

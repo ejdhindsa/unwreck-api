@@ -26,3 +26,20 @@ export function shouldSkipRepository(repo: DiscoveredRepository): boolean {
 export function isPinnedRepository(repo: DiscoveredRepository): boolean {
     return hasTopic(repo.topics, SyncTopic.Pin);
 }
+
+export function resolvePreviousSlugs(
+    currentSlug: string,
+    existingPreviousSlugs: readonly string[],
+    nextSlug: string,
+): string[] {
+    if (currentSlug === nextSlug) {
+        return [...existingPreviousSlugs];
+    }
+
+    const newSlugs: string[] = existingPreviousSlugs.filter((slug) => slug !== nextSlug);
+    if (!newSlugs.includes(currentSlug)) {
+        newSlugs.push(currentSlug);
+    }
+
+    return newSlugs;
+}

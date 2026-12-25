@@ -33,4 +33,5 @@ export interface SyncStore {
         repo: RepositoryUpsertInput,
         activity: RepositoryActivity,
     ): Promise<void>;
+    purgeRepositoriesNotIn(activeRepositoriesId: readonly string[]): Promise<number>;
 }
