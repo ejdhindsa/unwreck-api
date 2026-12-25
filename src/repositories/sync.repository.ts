@@ -14,6 +14,7 @@ import type {
     SyncRunCompletionInput,
     SyncStore,
 } from '../domain/syncStore.js';
+import { resolvePreviousSlugs } from '../services/sync/syncRules.js';
 
 export function createSyncStore(db: DbClient['db']): SyncStore {
     async function createSyncRun(trigger: SyncTriggerValue) {
@@ -60,8 +61,23 @@ export function createSyncStore(db: DbClient['db']): SyncStore {
     ) {
         await db.transaction(async (tx) => {
             const syncedAt = new Date();
+
+            const [existing] = await tx
+                .select({
+                    slug: repositories.slug,
+                    previousSlugs: repositories.previousSlugs,
+                })
+                .from(repositories)
+                .where(eq(repositories.id, repo.id))
+                .limit(1);
+
+            const previousSlugs = existing
+                ? resolvePreviousSlugs(existing.slug, existing.previousSlugs, repo.slug)
+                : [];
+
             const repoFields = {
                 slug: repo.slug,
+                previousSlugs,
                 name: repo.name,
                 fullName: repo.fullName,
                 description: repo.description,
@@ -189,9 +205,23 @@ export function createSyncStore(db: DbClient['db']): SyncStore {
         });
     }
 
+    async function purgeRepositoriesNotIn(activeRepositoryIds: readonly string[]): Promise<number> {
+        if (activeRepositoryIds.length === 0) {
+            const deleted = await db.delete(repositories).returning({ id: repositories.id });
+            return deleted.length;
+        }
+
+        const deleted = await db
+            .delete(repositories)
+            .where(notInArray(repositories.id, [...activeRepositoryIds]))
+            .returning({ id: repositories.id });
+        return deleted.length;
+    }
+
     return {
         createSyncRun,
         completeSyncRun,
         upsertRepositoryWithActivity,
+        purgeRepositoriesNotIn,
     };
 }

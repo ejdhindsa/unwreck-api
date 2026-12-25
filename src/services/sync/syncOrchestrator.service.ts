@@ -34,10 +34,11 @@ export function createSyncOrchestrator({
             let reposScanned = 0;
             let reposUpserted = 0;
             let reposSkipped = 0;
-            const reposPurged = 0;
+            let reposPurged = 0;
 
             try {
                 const discoveredRepositories = await githubClient.listRepositories();
+                const activeRepositoryIds: string[] = [];
                 reposScanned = discoveredRepositories.length;
 
                 for (const repo of discoveredRepositories) {
@@ -74,9 +75,11 @@ export function createSyncOrchestrator({
                         },
                         activity,
                     );
-
+                    activeRepositoryIds.push(repo.id);
                     reposUpserted++;
                 }
+
+                reposPurged = await syncStore.purgeRepositoriesNotIn(activeRepositoryIds);
 
                 const completion: SyncRunCompletionInput = {
                     status: SyncRunStatus.Succeeded,

@@ -75,6 +75,7 @@ function makeSyncStore() {
         upsertRepositoryWithActivity: vi
             .fn<SyncStore['upsertRepositoryWithActivity']>()
             .mockResolvedValue(undefined),
+        purgeRepositoriesNotIn: vi.fn<SyncStore['purgeRepositoriesNotIn']>().mockResolvedValue(0),
     };
 }
 
@@ -144,6 +145,7 @@ describe('createSyncOrchestrator', () => {
             errorMessage: null,
         };
 
+        expect(syncStore.purgeRepositoriesNotIn).toHaveBeenCalledWith(['R_1']);
         expect(syncStore.completeSyncRun).toHaveBeenCalledWith(42, expectedCompletion);
         expect(result).toEqual({ runId: 42, ...expectedCompletion });
         expect(orchestrator.isSyncing()).toBe(false);
@@ -200,6 +202,7 @@ describe('createSyncOrchestrator', () => {
                 ]),
         });
         const syncStore = makeSyncStore();
+        syncStore.purgeRepositoriesNotIn.mockResolvedValueOnce(2);
 
         const orchestrator = createSyncOrchestrator({ githubClient, syncStore });
         const result = await orchestrator.runSync(SyncTrigger.Cli);
@@ -217,13 +220,14 @@ describe('createSyncOrchestrator', () => {
             expect.objectContaining({ id: 'R_PLAIN', isPinned: false }),
             expect.any(Object),
         );
+        expect(syncStore.purgeRepositoriesNotIn).toHaveBeenCalledWith(['R_PIN', 'R_PLAIN']);
         expect(result).toEqual({
             runId: 42,
             status: SyncRunStatus.Succeeded,
             reposScanned: 6,
             reposUpserted: 2,
             reposSkipped: 4,
-            reposPurged: 0,
+            reposPurged: 2,
             githubRateRemaining: 4980,
             errorMessage: null,
         });
@@ -296,9 +300,34 @@ describe('createSyncOrchestrator', () => {
             errorMessage: 'GitHub API rate limit exceeded',
         };
 
+        expect(syncStore.purgeRepositoriesNotIn).not.toHaveBeenCalled();
         expect(syncStore.completeSyncRun).toHaveBeenCalledWith(42, expectedFailure);
         expect(result).toEqual({ runId: 42, ...expectedFailure });
         expect(orchestrator.isSyncing()).toBe(false);
+    });
+
+    it('never purges repositories when listRepositories fails', async () => {
+        const githubClient = makeGitHubClient({
+            listRepositories: vi
+                .fn<GitHubClient['listRepositories']>()
+                .mockRejectedValueOnce(new Error('GitHub GraphQL unavailable')),
+        });
+        const syncStore = makeSyncStore();
+
+        const orchestrator = createSyncOrchestrator({ githubClient, syncStore });
+        const result = await orchestrator.runSync(SyncTrigger.Cli);
+
+        expect(syncStore.purgeRepositoriesNotIn).not.toHaveBeenCalled();
+        expect(result).toEqual({
+            runId: 42,
+            status: SyncRunStatus.Failed,
+            reposScanned: 0,
+            reposUpserted: 0,
+            reposSkipped: 0,
+            reposPurged: 0,
+            githubRateRemaining: 4980,
+            errorMessage: 'GitHub GraphQL unavailable',
+        });
     });
 
     it('releases the lock even if createSyncRun rejects', async () => {
