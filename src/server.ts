@@ -1,15 +1,25 @@
 import { buildApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createDbClient } from './db/client.js';
+import { createSyncStore } from './repositories/sync.repository.js';
+import { createGitHubClient } from './services/github/githubGraphQl.service.js';
+import { createSyncOrchestrator } from './services/sync/syncOrchestrator.service.js';
 
 async function start(): Promise<void> {
     const env = parseEnv();
     const dbClient = createDbClient(env.DATABASE_URL);
+    const githubClient = createGitHubClient({
+        token: env.GITHUB_TOKEN,
+        username: env.GITHUB_USERNAME,
+    });
+    const syncStore = createSyncStore(dbClient.db);
+    const syncOrchestrator = createSyncOrchestrator({ githubClient, syncStore });
 
     const app = await buildApp({
         corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
         checkDatabaseHealth: dbClient.ping,
         logger: { level: env.LOG_LEVEL },
+        syncScheduler: { syncOrchestrator, intervalMinutes: env.SYNC_INTERVAL_MINUTES },
     });
 
     app.addHook('onClose', async () => {
