@@ -6,6 +6,11 @@ async function exportOpenApi(): Promise<void> {
     const app = await buildApp({
         corsAllowedOrigins: [],
         checkDatabaseHealth: async () => {},
+        repositoryStore: {
+            listRepositories: async () => [],
+            getRepositoryBySlug: async () => null,
+            findCurrentSlugByPreviousSlug: async () => null,
+        },
     });
 
     try {

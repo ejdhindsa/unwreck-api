@@ -1,6 +1,7 @@
 import { buildApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createDbClient } from './db/client.js';
+import { createRepositoryStore } from './repositories/catalog.repository.js';
 import { createSyncStore } from './repositories/sync.repository.js';
 import { createGitHubClient } from './services/github/githubGraphQl.service.js';
 import { createSyncOrchestrator } from './services/sync/syncOrchestrator.service.js';
@@ -14,12 +15,14 @@ async function start(): Promise<void> {
     });
     const syncStore = createSyncStore(dbClient.db);
     const syncOrchestrator = createSyncOrchestrator({ githubClient, syncStore });
+    const repositoryStore = createRepositoryStore(dbClient.db);
 
     const app = await buildApp({
         corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
         checkDatabaseHealth: dbClient.ping,
         logger: { level: env.LOG_LEVEL },
         syncScheduler: { syncOrchestrator, intervalMinutes: env.SYNC_INTERVAL_MINUTES },
+        repositoryStore,
     });
 
     app.addHook('onClose', async () => {
