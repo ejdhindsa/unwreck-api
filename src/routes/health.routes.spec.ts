@@ -1,6 +1,13 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../app.js';
+import type { RepositoryStore } from '../domain/repositoryStore.js';
+
+const stubRepositoryStore: RepositoryStore = {
+    listRepositories: async () => [],
+    getRepositoryBySlug: async () => null,
+    findCurrentSlugByPreviousSlug: async () => null,
+};
 
 describe('health, OpenAPI, and CORS wiring', () => {
     let app: FastifyInstance | undefined;
@@ -14,6 +21,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
         app = await buildApp({
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
+            repositoryStore: stubRepositoryStore,
         });
 
         const response = await app.inject({ method: 'GET', url: '/health' });
@@ -32,6 +40,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             checkDatabaseHealth: async () => {
                 throw new Error(sensitiveMessage);
             },
+            repositoryStore: stubRepositoryStore,
         });
 
         const response = await app.inject({ method: 'GET', url: '/health' });
@@ -47,6 +56,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
         app = await buildApp({
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
+            repositoryStore: stubRepositoryStore,
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/openapi.json' });
@@ -66,6 +76,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
         app = await buildApp({
             corsAllowedOrigins: ['https://next.unwreck.dev'],
             checkDatabaseHealth: async () => {},
+            repositoryStore: stubRepositoryStore,
         });
 
         const allowed = await app.inject({

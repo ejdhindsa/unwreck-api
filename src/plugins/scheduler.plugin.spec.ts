@@ -4,11 +4,18 @@ import { buildApp } from '../app.js';
 import { SyncRunStatus, SyncTrigger } from '../db/schema/enums.js';
 import type { GitHubClient } from '../domain/githubClient.js';
 import type { DiscoveredRepository } from '../domain/repository.js';
+import type { RepositoryStore } from '../domain/repositoryStore.js';
 import type { SyncStore } from '../domain/syncStore.js';
 import { createSyncOrchestrator } from '../services/sync/syncOrchestrator.service.js';
 import type { SyncOrchestrator } from '../services/sync/syncOrchestrator.types.js';
 
 const MINUTE_MS = 60_000;
+
+const stubRepositoryStore: RepositoryStore = {
+    listRepositories: async () => [],
+    getRepositoryBySlug: async () => null,
+    findCurrentSlugByPreviousSlug: async () => null,
+};
 
 function useSchedulerFakeTimers(): void {
     vi.useFakeTimers({
@@ -49,6 +56,7 @@ describe('schedulerPlugin', () => {
         app = await buildApp({
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
+            repositoryStore: stubRepositoryStore,
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 30,
@@ -115,6 +123,7 @@ describe('schedulerPlugin', () => {
         app = await buildApp({
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
+            repositoryStore: stubRepositoryStore,
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 10,
@@ -161,6 +170,7 @@ describe('schedulerPlugin', () => {
         app = await buildApp({
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
+            repositoryStore: stubRepositoryStore,
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 5,
