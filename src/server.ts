@@ -1,6 +1,7 @@
 import { buildApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createDbClient } from './db/client.js';
+import { DEFAULT_OPERATOR_CARD } from './domain/overview.js';
 import { createRepositoryStore } from './repositories/catalog.repository.js';
 import { createSyncStore } from './repositories/sync.repository.js';
 import { createGitHubClient } from './services/github/githubGraphQl.service.js';
@@ -23,6 +24,7 @@ async function start(): Promise<void> {
         logger: { level: env.LOG_LEVEL },
         syncScheduler: { syncOrchestrator, intervalMinutes: env.SYNC_INTERVAL_MINUTES },
         repositoryStore,
+        operatorCard: DEFAULT_OPERATOR_CARD,
     });
 
     app.addHook('onClose', async () => {

@@ -1,11 +1,13 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 import type { Env } from './config/env.js';
+import type { OperatorCard } from './domain/overview.js';
 import type { RepositoryStore } from './domain/repositoryStore.js';
 import { corsPlugin } from './plugins/cors.plugin.js';
 import { type SchedulerPluginOptions, schedulerPlugin } from './plugins/scheduler.plugin.js';
 import { swaggerPlugin } from './plugins/swagger.plugin.js';
 import { healthRoutes } from './routes/health.routes.js';
+import { overviewRoutes } from './routes/overview.routes.js';
 import { repositoryRoutes } from './routes/repositories.routes.js';
 
 export interface AppOptions {
@@ -14,6 +16,7 @@ export interface AppOptions {
     logger?: boolean | { level: Env['LOG_LEVEL'] };
     syncScheduler?: SchedulerPluginOptions;
     repositoryStore: RepositoryStore;
+    operatorCard: OperatorCard;
 }
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
@@ -34,6 +37,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     });
     await app.register(repositoryRoutes, {
         repositoryStore: options.repositoryStore,
+    });
+    await app.register(overviewRoutes, {
+        repositoryStore: options.repositoryStore,
+        operatorCard: options.operatorCard,
     });
 
     if (options.syncScheduler) {
