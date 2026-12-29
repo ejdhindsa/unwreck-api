@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.js';
+import { DEFAULT_OPERATOR_CARD } from '../domain/overview.js';
 import {
     type RepositoryDossier,
     RepositorySort,
@@ -105,6 +106,7 @@ describe('repositoryRoutes', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/repositories' });
@@ -133,6 +135,7 @@ describe('repositoryRoutes', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({
@@ -156,6 +159,7 @@ describe('repositoryRoutes', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const invalidSort = await app.inject({
@@ -182,6 +186,7 @@ describe('repositoryRoutes', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({
@@ -226,6 +231,7 @@ describe('repositoryRoutes', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({
@@ -245,6 +251,7 @@ describe('repositoryRoutes', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({
@@ -269,6 +276,7 @@ describe('repositoryRoutes', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/openapi.json' });

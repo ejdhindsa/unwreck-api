@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.js';
 import { SyncRunStatus, SyncTrigger } from '../db/schema/enums.js';
 import type { GitHubClient } from '../domain/githubClient.js';
+import { DEFAULT_OPERATOR_CARD } from '../domain/overview.js';
 import type { DiscoveredRepository } from '../domain/repository.js';
 import type { RepositoryStore } from '../domain/repositoryStore.js';
 import type { SyncStore } from '../domain/syncStore.js';
@@ -57,6 +58,7 @@ describe('schedulerPlugin', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 30,
@@ -124,6 +126,7 @@ describe('schedulerPlugin', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 10,
@@ -171,6 +174,7 @@ describe('schedulerPlugin', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 5,

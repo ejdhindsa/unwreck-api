@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../app.js';
+import { DEFAULT_OPERATOR_CARD } from '../domain/overview.js';
 import type { RepositoryStore } from '../domain/repositoryStore.js';
 
 const stubRepositoryStore: RepositoryStore = {
@@ -22,6 +23,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({ method: 'GET', url: '/health' });
@@ -41,6 +43,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
                 throw new Error(sensitiveMessage);
             },
             repositoryStore: stubRepositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({ method: 'GET', url: '/health' });
@@ -57,6 +60,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             corsAllowedOrigins: [],
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/openapi.json' });
@@ -77,6 +81,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             corsAllowedOrigins: ['https://next.unwreck.dev'],
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
         });
 
         const allowed = await app.inject({

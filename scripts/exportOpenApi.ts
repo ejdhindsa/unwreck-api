@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildApp } from '../src/app.js';
+import { DEFAULT_OPERATOR_CARD } from '../src/domain/overview.js';
 
 async function exportOpenApi(): Promise<void> {
     const app = await buildApp({
@@ -11,6 +12,7 @@ async function exportOpenApi(): Promise<void> {
             getRepositoryBySlug: async () => null,
             findCurrentSlugByPreviousSlug: async () => null,
         },
+        operatorCard: DEFAULT_OPERATOR_CARD,
     });
 
     try {
