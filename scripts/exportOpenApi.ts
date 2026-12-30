@@ -13,6 +13,7 @@ async function exportOpenApi(): Promise<void> {
             findCurrentSlugByPreviousSlug: async () => null,
         },
         operatorCard: DEFAULT_OPERATOR_CARD,
+        siteUrl: 'https://unwreck.dev',
     });
 
     try {

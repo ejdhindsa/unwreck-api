@@ -9,6 +9,7 @@ import { swaggerPlugin } from './plugins/swagger.plugin.js';
 import { healthRoutes } from './routes/health.routes.js';
 import { overviewRoutes } from './routes/overview.routes.js';
 import { repositoryRoutes } from './routes/repositories.routes.js';
+import { sitemapRoutes } from './routes/sitemap.routes.js';
 
 export interface AppOptions {
     corsAllowedOrigins: string[];
@@ -17,6 +18,7 @@ export interface AppOptions {
     syncScheduler?: SchedulerPluginOptions;
     repositoryStore: RepositoryStore;
     operatorCard: OperatorCard;
+    siteUrl: string;
 }
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
@@ -41,6 +43,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     await app.register(overviewRoutes, {
         repositoryStore: options.repositoryStore,
         operatorCard: options.operatorCard,
+    });
+    await app.register(sitemapRoutes, {
+        repositoryStore: options.repositoryStore,
+        siteUrl: options.siteUrl,
     });
 
     if (options.syncScheduler) {

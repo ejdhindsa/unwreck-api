@@ -107,6 +107,7 @@ describe('repositoryRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/repositories' });
@@ -136,6 +137,7 @@ describe('repositoryRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({
@@ -160,6 +162,7 @@ describe('repositoryRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const invalidSort = await app.inject({
@@ -187,6 +190,7 @@ describe('repositoryRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({
@@ -237,6 +241,7 @@ describe('repositoryRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({
@@ -266,6 +271,7 @@ describe('repositoryRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({
@@ -286,6 +292,7 @@ describe('repositoryRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({
@@ -311,6 +318,7 @@ describe('repositoryRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/openapi.json' });
