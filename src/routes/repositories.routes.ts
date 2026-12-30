@@ -8,6 +8,7 @@ import {
     RepositorySort,
     type RepositoryStore,
 } from '../domain/repositoryStore.js';
+import { rewriteReadmeUrls } from '../utils/readmeUrlRewriter.js';
 import {
     repositorySummarySchema,
     serializeRepositorySummary,
@@ -85,9 +86,17 @@ function serializeCommit(commit: RepositoryCommit) {
 }
 
 function serializeRepositoryDossier(dossier: RepositoryDossier) {
+    const readmeMarkdown =
+        dossier.readmeMarkdown === null
+            ? null
+            : rewriteReadmeUrls(dossier.readmeMarkdown, {
+                  fullName: dossier.fullName,
+                  defaultBranch: dossier.defaultBranch,
+              });
+
     return {
         ...serializeRepositorySummary(dossier),
-        readmeMarkdown: dossier.readmeMarkdown,
+        readmeMarkdown,
         pullRequests: dossier.pullRequests.map(serializePullRequest),
         commits: dossier.commits.map(serializeCommit),
     };

@@ -220,6 +220,40 @@ describe('repositoryRoutes', () => {
         ]);
     });
 
+    it('rewrites relative README image and link URLs on the dossier endpoint', async () => {
+        const repositoryStore = makeRepositoryStore({
+            getRepositoryBySlug: vi.fn<RepositoryStore['getRepositoryBySlug']>().mockResolvedValue(
+                makeDossier({
+                    fullName: 'ejdhindsa/unwreck-api',
+                    defaultBranch: 'main',
+                    readmeMarkdown:
+                        '![Arch](./docs/arch.png)\n[Guide](./docs/guide.md#setup)\n[Top](#top)',
+                }),
+            ),
+        });
+
+        app = await buildApp({
+            corsAllowedOrigins: [],
+            checkDatabaseHealth: async () => {},
+            repositoryStore,
+            operatorCard: DEFAULT_OPERATOR_CARD,
+        });
+
+        const response = await app.inject({
+            method: 'GET',
+            url: '/api/repositories/unwreck-api',
+        });
+
+        expect(response.statusCode).toBe(200);
+        expect(response.json<{ readmeMarkdown: string | null }>().readmeMarkdown).toBe(
+            [
+                '![Arch](https://raw.githubusercontent.com/ejdhindsa/unwreck-api/main/docs/arch.png)',
+                '[Guide](https://github.com/ejdhindsa/unwreck-api/blob/main/docs/guide.md#setup)',
+                '[Top](#top)',
+            ].join('\n'),
+        );
+    });
+
     it('returns 301 redirecting to the current slug when a previous slug matches', async () => {
         const repositoryStore = makeRepositoryStore({
             findCurrentSlugByPreviousSlug: vi
