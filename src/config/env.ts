@@ -26,6 +26,12 @@ const envSchema = z.object({
         .trim()
         .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/),
     SYNC_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+    PUBLIC_SITE_URL: z
+        .string()
+        .trim()
+        .default('https://unwreck.dev')
+        .pipe(z.url({ protocol: /^https?$/ }))
+        .transform((value) => value.replace(/\/+$/, '')),
 });
 
 export type Env = z.infer<typeof envSchema>;

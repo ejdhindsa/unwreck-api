@@ -24,6 +24,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({ method: 'GET', url: '/health' });
@@ -44,6 +45,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             },
             repositoryStore: stubRepositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({ method: 'GET', url: '/health' });
@@ -61,6 +63,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/openapi.json' });
@@ -82,6 +85,7 @@ describe('health, OpenAPI, and CORS wiring', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const allowed = await app.inject({

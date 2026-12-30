@@ -59,6 +59,7 @@ describe('schedulerPlugin', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 30,
@@ -127,6 +128,7 @@ describe('schedulerPlugin', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 10,
@@ -175,6 +177,7 @@ describe('schedulerPlugin', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore: stubRepositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
             syncScheduler: {
                 syncOrchestrator,
                 intervalMinutes: 5,

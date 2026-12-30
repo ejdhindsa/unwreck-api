@@ -55,4 +55,13 @@ describe('parseEnv', () => {
         ).toThrow();
         expect(() => parseEnv({ ...BASE_ENV, SYNC_INTERVAL_MINUTES: '' })).toThrow();
     });
+
+    it('defaults and normalizes PUBLIC_SITE_URL and rejects non-http protocols', () => {
+        expect(parseEnv(BASE_ENV).PUBLIC_SITE_URL).toBe('https://unwreck.dev');
+        expect(
+            parseEnv({ ...BASE_ENV, PUBLIC_SITE_URL: '  https://next.unwreck.dev///  ' })
+                .PUBLIC_SITE_URL,
+        ).toBe('https://next.unwreck.dev');
+        expect(() => parseEnv({ ...BASE_ENV, PUBLIC_SITE_URL: 'ftp://unwreck.dev' })).toThrow();
+    });
 });

@@ -89,6 +89,7 @@ describe('overviewRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/overview' });
@@ -123,6 +124,7 @@ describe('overviewRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/overview' });
@@ -142,6 +144,7 @@ describe('overviewRoutes', () => {
             checkDatabaseHealth: async () => {},
             repositoryStore,
             operatorCard: DEFAULT_OPERATOR_CARD,
+            siteUrl: 'https://unwreck.dev',
         });
 
         const response = await app.inject({ method: 'GET', url: '/api/openapi.json' });

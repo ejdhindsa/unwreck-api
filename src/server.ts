@@ -25,6 +25,7 @@ async function start(): Promise<void> {
         syncScheduler: { syncOrchestrator, intervalMinutes: env.SYNC_INTERVAL_MINUTES },
         repositoryStore,
         operatorCard: DEFAULT_OPERATOR_CARD,
+        siteUrl: env.PUBLIC_SITE_URL,
     });
 
     app.addHook('onClose', async () => {
