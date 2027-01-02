@@ -124,6 +124,7 @@ describe('repositoryRoutes', () => {
             id: 'R_1',
             slug: 'unwreck-api',
             isPinned: true,
+            topics: [],
             pushedAt: '2026-12-24T12:00:00.000Z',
             syncedAt: '2026-12-25T00:00:00.000Z',
         });

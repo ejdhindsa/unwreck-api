@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { RepositorySummary } from '../../domain/repositoryStore.js';
+import { stripInternalSyncTopics } from '../../services/sync/syncRules.js';
 
 export const repositorySummarySchema = z.object({
     id: z.string(),
@@ -30,6 +31,7 @@ export const repositorySummarySchema = z.object({
 export function serializeRepositorySummary(repo: RepositorySummary) {
     return {
         ...repo,
+        topics: stripInternalSyncTopics(repo.topics),
         githubCreatedAt: repo.githubCreatedAt.toISOString(),
         githubUpdatedAt: repo.githubUpdatedAt.toISOString(),
         pushedAt: repo.pushedAt.toISOString(),
