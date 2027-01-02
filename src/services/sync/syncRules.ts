@@ -7,8 +7,14 @@ export const SyncTopic = {
 
 export type SyncTopicValue = (typeof SyncTopic)[keyof typeof SyncTopic];
 
+const INTERNAL_SYNC_TOPICS = new Set<string>(Object.values(SyncTopic));
+
 function hasTopic(topics: readonly string[], target: SyncTopicValue): boolean {
     return topics.some((topic) => topic.trim().toLowerCase() === target);
+}
+
+export function stripInternalSyncTopics(topics: readonly string[]): string[] {
+    return topics.filter((topic) => !INTERNAL_SYNC_TOPICS.has(topic.trim().toLowerCase()));
 }
 
 export function shouldSkipRepository(repo: DiscoveredRepository): boolean {

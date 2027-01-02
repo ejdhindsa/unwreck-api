@@ -5,6 +5,7 @@ import {
     resolvePreviousSlugs,
     SyncTopic,
     shouldSkipRepository,
+    stripInternalSyncTopics,
 } from './syncRules.js';
 
 function makeRepo(overrides: Partial<DiscoveredRepository> = {}): DiscoveredRepository {
@@ -99,5 +100,19 @@ describe('resolvePreviousSlugs', () => {
             'alpha',
             'beta',
         ]);
+    });
+});
+
+describe('stripInternalSyncTopics', () => {
+    it('removes internal sync topics regardless of casing or whitespace while preserving public topics', () => {
+        expect(
+            stripInternalSyncTopics([
+                'typescript',
+                SyncTopic.Pin,
+                ' UNWRECK-IGNORE ',
+                'fastify',
+                'Unwreck-Pin',
+            ]),
+        ).toEqual(['typescript', 'fastify']);
     });
 });
